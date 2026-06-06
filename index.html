@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAYXZ OS — Founder Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0b;
+  --bg2: #0f0f11;
+  --surface: #141416;
+  --surface2: #1a1a1e;
+  --surface3: #202025;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --text: #e8e8ec;
+  --text2: #7a7a8a;
+  --text3: #3a3a48;
+  --gold: #c9a84c;
+  --gold2: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.08);
+  --gold-border: rgba(201,168,76,0.2);
+  --red: #e05c5c;
+  --green: #5cb88a;
+  --blue: #5c8ee0;
+  --cormorant: 'Cormorant Garamond', serif;
+  --dm: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --sidebar-w: 224px;
+  --transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--dm);font-size:13px;line-height:1.6;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{height:44px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;z-index:100}
+.topbar-logo{font-family:var(--cormorant);font-size:18px;font-weight:500;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-date{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:0.05em}
+.topbar-badge{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:20px;padding:3px 10px;font-size:10px;font-family:var(--mono);color:var(--gold);letter-spacing:0.1em}
+
+/* LAYOUT */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.sb-section{padding:16px 12px 8px}
+.sb-label{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);padding:0 8px;margin-bottom:6px;font-family:var(--mono)}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:var(--transition);color:var(--text2);font-size:12px;font-weight:400;user-select:none;position:relative}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:var(--surface2);color:var(--text);border-left:2px solid var(--gold);padding-left:8px}
+.sb-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-dot{width:5px;height:5px;border-radius:50%;margin-left:auto;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.main::-webkit-scrollbar{width:4px}
+.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.page{display:none;min-height:100%;animation:pageIn 0.25s ease both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{padding:32px 36px 24px;border-bottom:1px solid var(--border)}
+.page-eyebrow{font-size:10px;font-family:var(--mono);letter-spacing:0.15em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.page-title{font-family:var(--cormorant);font-size:32px;font-weight:400;color:var(--text);letter-spacing:0.02em;line-height:1.2}
+.page-title em{color:var(--gold);font-style:italic}
+.page-subtitle{font-size:13px;color:var(--text2);margin-top:4px;font-weight:300}
+
+/* CONTENT AREA */
+.page-content{padding:28px 36px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px;transition:var(--transition)}
+.card:hover{border-color:var(--border2)}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:var(--transition)}
+.card-sm:hover{border-color:var(--border2)}
+.card-gold{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+.card-title{font-size:11px;font-family:var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+
+/* STAT CARDS */
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.stat.gold::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.stat.green::after{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.stat.red::after{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.stat.blue::after{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.stat-label{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.stat-value{font-family:var(--cormorant);font-size:28px;font-weight:400;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* EDITABLE */
+[contenteditable]{outline:none;border-radius:4px;transition:var(--transition)}
+[contenteditable]:focus{background:rgba(201,168,76,0.05);box-shadow:0 0 0 1px var(--gold-border)}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--text3);font-style:italic;pointer-events:none}
+
+/* INPUTS */
+input[type=text],input[type=number],textarea,select{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--dm);font-size:12px;padding:8px 12px;outline:none;width:100%;transition:var(--transition)}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+textarea{resize:none;line-height:1.6}
+select{cursor:pointer;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7a8a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--dm);font-size:12px;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.btn:hover{border-color:var(--border2);background:var(--surface2);color:var(--text)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#0a0a0b;font-weight:500}
+.btn-gold:hover{background:var(--gold2);border-color:var(--gold2);color:#0a0a0b}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-icon{width:28px;height:28px;padding:0;justify-content:center;border-radius:6px}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;font-family:var(--mono);letter-spacing:0.06em;font-weight:400}
+.tag-gold{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
+.tag-green{background:rgba(92,184,138,0.1);color:var(--green);border:1px solid rgba(92,184,138,0.2)}
+.tag-red{background:rgba(224,92,92,0.1);color:var(--red);border:1px solid rgba(224,92,92,0.2)}
+.tag-blue{background:rgba(92,142,224,0.1);color:var(--blue);border:1px solid rgba(92,142,224,0.2)}
+.tag-gray{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+
+/* CHECKBOXES */
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.cb{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);margin-top:1px}
+.cb:hover{border-color:var(--gold)}
+.cb.on{background:var(--gold);border-color:var(--gold)}
+.cb.on::after{content:'✓';font-size:10px;color:#0a0a0b;font-weight:700}
+.cb-text{font-size:13px;color:var(--text);flex:1}
+.cb.on+.cb-text{text-decoration:line-through;color:var(--text3)}
+
+/* PROGRESS BAR */
+.pbar{height:2px;background:var(--surface3);border-radius:1px;overflow:hidden;margin:8px 0}
+.pbar-fill{height:100%;border-radius:1px;background:var(--gold);transition:width 0.5s ease}
+
+/* KANBAN */
+.kanban{display:grid;gap:12px;margin-bottom:14px}
+.k-col{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;min-height:200px}
+.k-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.k-col-title{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text3)}
+.k-col-count{font-size:10px;color:var(--text3);background:var(--surface3);padding:1px 6px;border-radius:3px}
+.k-cards{min-height:60px;display:flex;flex-direction:column;gap:6px}
+.k-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:grab;transition:var(--transition);user-select:none}
+.k-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.k-card.dragging{opacity:0.4;transform:scale(0.97)}
+.k-card-title{font-size:12px;color:var(--text);margin-bottom:4px;line-height:1.4}
+.k-card-meta{font-size:10px;color:var(--text3)}
+.k-add{width:100%;padding:6px;background:transparent;border:1px dashed var(--border);border-radius:6px;color:var(--text3);font-family:var(--dm);font-size:11px;cursor:pointer;margin-top:6px;transition:var(--transition)}
+.k-add:hover{border-color:var(--gold);color:var(--gold)}
+.k-drop-target{border:1px dashed var(--gold) !important;background:var(--gold-dim) !important}
+
+/* DUMP ITEMS */
+.dump-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;animation:slideDown 0.2s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.dump-txt{flex:1;font-size:12px;color:var(--text);line-height:1.5}
+.dump-meta{font-size:10px;color:var(--text3);flex-shrink:0;font-family:var(--mono)}
+.dump-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0;line-height:1;opacity:0.5;transition:opacity 0.15s;flex-shrink:0}
+.dump-del:hover{opacity:1;color:var(--red)}
+
+/* FLOATING CAPTURE */
+.fab{position:fixed;bottom:28px;right:28px;width:48px;height:48px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:#0a0a0b;box-shadow:0 4px 20px rgba(201,168,76,0.3);transition:var(--transition);z-index:999}
+.fab:hover{background:var(--gold2);transform:scale(1.08)}
+.fab-panel{position:fixed;bottom:88px;right:28px;width:320px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:18px;display:none;z-index:998;box-shadow:0 8px 40px rgba(0,0,0,0.5);animation:fabIn 0.2s ease}
+.fab-panel.open{display:block}
+@keyframes fabIn{from{opacity:0;transform:translateY(8px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* TIME BLOCKS */
+.time-block{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.time-block:last-child{border-bottom:none}
+.tb-time{font-family:var(--mono);font-size:11px;color:var(--text3);width:44px;flex-shrink:0;padding-top:2px}
+.tb-body{flex:1}
+.tb-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.tb-desc{font-size:11px;color:var(--text2)}
+.tb-tag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;flex-shrink:0;margin-top:5px}
+
+/* WEEK GRID */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.week-day{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;min-height:180px}
+.week-day-name{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.week-block{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;margin-bottom:4px;font-size:11px;color:var(--text);cursor:pointer;transition:var(--transition)}
+.week-block:hover{border-color:var(--border2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);vertical-align:top}
+.data-table tr:hover td{background:var(--surface2)}
+.data-table td[contenteditable]:focus{background:rgba(201,168,76,0.04)}
+
+/* CONTENT CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;min-height:100px}
+.cal-day-num{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:6px}
+.cal-day.today{border-color:var(--gold-border);background:var(--gold-dim)}
+.cal-day.today .cal-day-num{color:var(--gold)}
+.cal-entry{background:var(--surface);border-radius:4px;padding:3px 6px;margin-bottom:3px;font-size:10px;color:var(--text);cursor:pointer}
+
+/* GOAL RINGS */
+.goal-ring{text-align:center;padding:20px}
+.ring-label{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.ring-val{font-family:var(--cormorant);font-size:36px;font-weight:300;color:var(--gold)}
+.ring-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* BODY TRACKER */
+.body-cell{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.body-icon{font-size:22px;margin-bottom:8px}
+.body-label{font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.body-val{font-family:var(--cormorant);font-size:28px;font-weight:300;color:var(--text);cursor:text}
+.body-unit{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* PIPE STEPS */
+.pipe-steps{display:flex;gap:0;margin-bottom:12px}
+.pipe-step{flex:1;text-align:center;padding:7px 4px;font-size:9px;font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);border:1px solid var(--border);border-right:none;cursor:pointer;transition:var(--transition)}
+.pipe-step:first-child{border-radius:6px 0 0 6px}
+.pipe-step:last-child{border-right:1px solid var(--border);border-radius:0 6px 6px 0}
+.pipe-step.active{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold)}
+.pipe-step.done{background:rgba(92,184,138,0.08);border-color:rgba(92,184,138,0.2);color:var(--green)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* NNL */
+.nnl-card{border-radius:12px;padding:20px 22px;margin-bottom:10px}
+.nnl-card.now{background:var(--gold-dim);border:1px solid var(--gold-border)}
+.nnl-card.next{background:var(--surface2);border:1px solid var(--border2)}
+.nnl-card.later{background:var(--surface);border:1px solid var(--border)}
+.nnl-label{font-size:10px;font-family:var(--mono);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px}
+.nnl-card.now .nnl-label{color:var(--gold)}
+.nnl-card.next .nnl-label{color:var(--text2)}
+.nnl-card.later .nnl-label{color:var(--text3)}
+.nnl-text{font-size:14px;color:var(--text);line-height:1.6;min-height:48px}
+
+/* MONEY */
+.money-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.money-row:last-child{border-bottom:none}
+.money-label{font-size:12px;color:var(--text2)}
+.money-input{width:120px;background:transparent;border:none;border-bottom:1px solid var(--border2);border-radius:0;padding:2px 6px;font-family:var(--cormorant);font-size:18px;font-weight:400;color:var(--text);text-align:right}
+.money-input:focus{outline:none;border-bottom-color:var(--gold)}
+.money-prefix{font-size:12px;color:var(--text3);font-family:var(--mono)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* TRANSITIONS */
+.fade-in{animation:pageIn 0.3s ease both}
+
+/* HIGHLIGHT */
+::selection{background:var(--gold-dim);color:var(--gold)}
+
+/* SECTION DIVIDER */
+.section-div{display:flex;align-items:center;gap:12px;margin:24px 0 16px}
+.section-div h3{font-family:var(--mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.section-div::after{content:'';flex:1;height:1px;background:var(--border)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">MAYXZ OS</div>
+  <div class="topbar-right">
+    <div class="topbar-date" id="live-date"></div>
+    <div class="topbar-badge">V3</div>
+  </div>
+</div>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-item active" data-page="command">
+        <span class="sb-icon">🏠</span> Command Center
+        <span class="sb-dot" style="background:var(--gold)"></span>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Planning</div>
+      <div class="sb-item" data-page="day"><span class="sb-icon">📅</span> Day OS</div>
+      <div class="sb-item" data-page="week"><span class="sb-icon">📆</span> Week OS</div>
+      <div class="sb-item" data-page="brain"><span class="sb-icon">🧠</span> Brain Dump</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">MAYXZ Brand</div>
+      <div class="sb-item" data-page="brand"><span class="sb-icon">👕</span> Brand HQ</div>
+      <div class="sb-item" data-page="design"><span class="sb-icon">🎨</span> Design Studio</div>
+      <div class="sb-item" data-page="pipeline"><span class="sb-icon">📦</span> Product Pipeline</div>
+      <div class="sb-item" data-page="mfg"><span class="sb-icon">🏭</span> Manufacturers</div>
+      <div class="sb-item" data-page="website"><span class="sb-icon">🌐</span> Website</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Content</div>
+      <div class="sb-item" data-page="content"><span class="sb-icon">📱</span> Content HQ</div>
+      <div class="sb-item" data-page="calendar"><span class="sb-icon">🎬</span> Content Calendar</div>
+      <div class="sb-item" data-page="vault"><span class="sb-icon">📸</span> Content Vault</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Finance</div>
+      <div class="sb-item" data-page="finance"><span class="sb-icon">💰</span> Finance</div>
+      <div class="sb-item" data-page="revenue"><span class="sb-icon">📊</span> Revenue</div>
+      <div class="sb-item" data-page="ads"><span class="sb-icon">📢</span> Ads Lab</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Life</div>
+      <div class="sb-item" data-page="food"><span class="sb-icon">🍓</span> Food OS</div>
+      <div class="sb-item" data-page="grocery"><span class="sb-icon">🛒</span> Grocery</div>
+      <div class="sb-item" data-page="body"><span class="sb-icon">🏋️</span> Body OS</div>
+      <div class="sb-item" data-page="goals"><span class="sb-icon">🎯</span> Goals</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-item" data-page="settings"><span class="sb-icon">⚙️</span> Settings</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════════ COMMAND CENTER ═══ -->
+    <div class="page active" id="page-command">
+      <div class="page-header">
+        <div class="page-eyebrow">// founder os</div>
+        <div class="page-title">Command <em>Center</em></div>
+        <div class="page-subtitle">Your daily starting point — mission, focus, and momentum</div>
+      </div>
+      <div class="page-content">
+
+        <!-- MISSION + GOAL -->
+        <div class="g2">
+          <div class="card-gold">
+            <div class="card-title">Current Mission</div>
+            <div contenteditable="true" data-key="cmd-mission" data-ph="What are you building right now?" style="font-family:var(--cormorant);font-size:20px;font-weight:300;color:var(--text);line-height:1.5">Build MAYXZ from €0 to €100,000 — SS26 collection launch</div>
+          </div>
+          <div class="stat gold">
+            <div class="stat-label">Revenue Goal</div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <span style="font-size:14px;color:var(--gold);font-family:var(--mono)">€</span>
+              <div contenteditable="true" data-key="cmd-goal" class="stat-value" data-ph="100,000">100,000</div>
+            </div>
+            <div class="pbar" style="margin-top:12px;height:3px">
+              <div class="pbar-fill" id="cmd-goal-bar" style="width:0%"></div>
+            </div>
+            <div class="stat-sub" id="cmd-goal-pct">0% complete</div>
+          </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="g4">
+          <div class="stat">
+            <div class="stat-label">Open Tasks</div>
+            <div contenteditable="true" data-key="cmd-open" class="stat-value" data-ph="0">7</div>
+          </div>
+          <div class="stat blue">
+            <div class="stat-label">Content Ready</div>
+            <div contenteditable="true" data-key="cmd-content" class="stat-value" data-ph="0">3</div>
+          </div>
+          <div class="stat green">
+            <div class="stat-label">Monthly Revenue</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <span style="font-size:12px;color:var(--text3);font-family:var(--mono)">€</span>
+              <div contenteditable="true" data-key="cmd-rev" class="stat-value" data-ph="0">480</div>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Collection Status</div>
+            <div contenteditable="true" data-key="cmd-collection" style="font-size:13px;color:var(--gold);margin-top:8px" data-ph="Status">SS26 — Design Phase</div>
+          </div>
+        </div>
+
+        <!-- TODAY TOP 3 + NNL -->
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Today's Top 3</div>
+            <div id="cmd-top3"></div>
+          </div>
+          <div>
+            <div class="nnl-card now">
+              <div class="nnl-label">Now</div>
+              <div contenteditable="true" data-key="nnl-now" class="nnl-text" data-ph="What needs to happen this week?">Finalize MAYXZ SS26 mockups — 3 colorways</div>
+            </div>
+            <div class="nnl-card next">
+              <div class="nnl-label">Next</div>
+              <div contenteditable="true" data-key="nnl-next" class="nnl-text" data-ph="What comes after?">Launch content system — batch 10 pieces</div>
+            </div>
+            <div class="nnl-card later">
+              <div class="nnl-label">Later</div>
+              <div contenteditable="true" data-key="nnl-later" class="nnl-text" data-ph="Future vision...">Spain relocation — financial threshold: €5k/mo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT DUMPS + URGENT -->
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Recent Brain Dumps</div>
+            <div id="cmd-dumps" style="max-height:200px;overflow-y:auto"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Urgent / Waiting For</div>
+            <div id="cmd-urgent">
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true" data-ph="Add urgent item...">Contact fabric supplier — deadline Friday</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true" data-ph="Waiting for...">Waiting: Sample from manufacturer #2</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true" data-ph="Add item...">Post reel (already filmed)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK CAPTURE -->
+        <div class="card">
+          <div class="card-title">Quick Capture</div>
+          <div style="display:flex;gap:10px">
+            <textarea id="quick-capture" placeholder="Drop any thought, task, idea, or note here... (Ctrl+Enter to save)" style="height:60px;flex:1"></textarea>
+            <button class="btn btn-gold" onclick="quickCapture()" style="height:60px;flex-shrink:0">→ Save</button>
+          </div>
+        </div>
+
+        <!-- EVENING SHUTDOWN -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="card-title" style="margin-bottom:0">Evening Shutdown</div>
+            <button class="btn btn-sm" onclick="resetShutdown()">Reset</button>
+          </div>
+          <div class="g2" style="gap:0">
+            <div id="shutdown-left"></div>
+            <div id="shutdown-right"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ DAY OS ═══ -->
+    <div class="page" id="page-day">
+      <div class="page-header">
+        <div class="page-eyebrow">// planning</div>
+        <div class="page-title">Day <em>OS</em></div>
+        <div class="page-subtitle">Your daily operating schedule — structured, focused, protected</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Today's Schedule</div>
+            <div id="day-schedule"></div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Today's Intention</div>
+              <div contenteditable="true" data-key="day-intention" data-ph="What does a great day look like today?" style="font-family:var(--cormorant);font-size:18px;font-weight:300;color:var(--text);line-height:1.6;min-height:80px">Show up, stay focused, make progress on what matters most.</div>
+            </div>
+            <div class="card">
+              <div class="card-title">Top 3 Priorities</div>
+              <div id="day-top3"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Energy Today</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap" id="energy-btns">
+                <button class="btn btn-sm" onclick="setEnergy('Low',this)">😴 Low</button>
+                <button class="btn btn-sm" onclick="setEnergy('Medium',this)">⚡ Medium</button>
+                <button class="btn btn-sm" onclick="setEnergy('High',this)">🔥 High</button>
+              </div>
+              <div style="margin-top:10px;font-size:12px;color:var(--text2)" id="energy-display">Energy level not set for today</div>
+            </div>
+            <div class="card">
+              <div class="card-title">Evening Shutdown Checklist</div>
+              <div id="day-shutdown"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════ WEEK OS ═══ -->
+    <div class="page" id="page-week">
+      <div class="page-header">
+        <div class="page-eyebrow">// planning</div>
+        <div class="page-title">Week <em>OS</em></div>
+        <div class="page-subtitle">Visual weekly planning — theme days, blocks, and intentions</div>
+      </div>
+      <div class="page-content">
+        <div class="week-grid" id="week-grid"></div>
+        <div class="card">
+          <div class="card-title">Weekly Non-Negotiables</div>
+          <div class="g2">
+            <div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Gym 4× minimum</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Post content 4× minimum</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Python at least 3 days</div></div>
+            </div>
+            <div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Brain Dump daily</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Sunday review at 18:00</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Sleep before midnight</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ BRAIN DUMP ═══ -->
+    <div class="page" id="page-brain">
+      <div class="page-header">
+        <div class="page-eyebrow">// capture</div>
+        <div class="page-title">Brain <em>Dump</em></div>
+        <div class="page-subtitle">Capture everything — ideas, tasks, thoughts, products, content — instantly and without judgment</div>
+      </div>
+      <div class="page-content">
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:12px">
+            <textarea id="brain-input" placeholder="Drop anything here — idea, task, product concept, supplier, ad hook, random thought... (Ctrl+Enter)" style="flex:1;height:80px"></textarea>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <select id="brain-type" style="height:36px">
+                <option value="💡 Idea">💡 Idea</option>
+                <option value="✅ Task">✅ Task</option>
+                <option value="📦 Product">📦 Product</option>
+                <option value="📱 Content">📱 Content</option>
+                <option value="🏭 Supplier">🏭 Supplier</option>
+                <option value="💰 Business">💰 Business</option>
+                <option value="💭 Thought">💭 Thought</option>
+              </select>
+              <button class="btn btn-gold" onclick="addDump()" style="flex:1">→ Capture</button>
+            </div>
+          </div>
+          <div id="brain-filter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-sm" onclick="filterDumps('all')" id="df-all" style="border-color:var(--gold);color:var(--gold)">All</button>
+            <button class="btn btn-sm" onclick="filterDumps('💡 Idea')">💡 Ideas</button>
+            <button class="btn btn-sm" onclick="filterDumps('✅ Task')">✅ Tasks</button>
+            <button class="btn btn-sm" onclick="filterDumps('📦 Product')">📦 Products</button>
+            <button class="btn btn-sm" onclick="filterDumps('📱 Content')">📱 Content</button>
+            <button class="btn btn-sm" onclick="filterDumps('💰 Business')">💰 Business</button>
+          </div>
+        </div>
+        <div id="brain-list"></div>
+        <div id="brain-empty" style="text-align:center;padding:40px;color:var(--text3);font-family:var(--cormorant);font-size:18px;display:none">Nothing captured yet — start dumping</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ BRAND HQ ═══ -->
+    <div class="page" id="page-brand">
+      <div class="page-header">
+        <div class="page-eyebrow">// mayxz</div>
+        <div class="page-title">Brand <em>HQ</em></div>
+        <div class="page-subtitle">The foundation of everything — vision, collections, assets, and goals</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card-gold">
+            <div class="card-title">Brand Vision</div>
+            <div contenteditable="true" data-key="brand-vision" style="font-family:var(--cormorant);font-size:17px;font-weight:300;color:var(--text);line-height:1.7;min-height:80px" data-ph="What is MAYXZ about?">MAYXZ is a premium streetwear brand built on silence, pressure, and identity. For those who rebuild themselves.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Current Collection</div>
+            <div contenteditable="true" data-key="brand-collection" style="font-size:14px;color:var(--gold);margin-bottom:8px;font-family:var(--cormorant)">SS26 — CEO of Chaos</div>
+            <div class="pbar" style="height:3px"><div class="pbar-fill" id="collection-bar" style="width:35%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px">
+              <span style="font-size:10px;color:var(--text3)">Progress</span>
+              <input type="number" min="0" max="100" style="width:60px;height:24px;text-align:center;font-size:11px" id="collection-pct" value="35" oninput="document.getElementById('collection-bar').style.width=this.value+'%'">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-div"><h3>Collections</h3></div>
+        <div class="card">
+          <table class="data-table">
+            <thead><tr><th>Collection</th><th>Season</th><th>Status</th><th>Products</th><th>Notes</th></tr></thead>
+            <tbody id="collections-table">
+              <tr><td contenteditable="true">CEO of Chaos</td><td contenteditable="true">SS26</td><td><span class="tag tag-gold">Design</span></td><td contenteditable="true">3</td><td contenteditable="true">Hoodie, tee, shorts</td></tr>
+              <tr><td contenteditable="true">True Story</td><td contenteditable="true">FW26</td><td><span class="tag tag-gray">Concept</span></td><td contenteditable="true">—</td><td contenteditable="true">Heavy outerwear focus</td></tr>
+            </tbody>
+          </table>
+          <button class="btn btn-sm" onclick="addTableRow('collections-table',5)" style="margin-top:10px">+ Add Collection</button>
+        </div>
+
+        <div class="section-div"><h3>Brand Goals</h3></div>
+        <div class="card">
+          <div id="brand-goals">
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Launch SS26 with first drop — True Story Tee</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Reach 5,000 Instagram followers</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Land first 50 orders</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Establish EU manufacturer relationship</div></div>
+          </div>
+          <button class="btn btn-sm" onclick="addCheckRow('brand-goals')" style="margin-top:10px">+ Add Goal</button>
+        </div>
+
+        <div class="section-div"><h3>Brand Notes</h3></div>
+        <div class="card">
+          <textarea data-key="brand-notes" placeholder="Brand notes, observations, ideas..." style="height:120px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ DESIGN STUDIO ═══ -->
+    <div class="page" id="page-design">
+      <div class="page-header">
+        <div class="page-eyebrow">// creative</div>
+        <div class="page-title">Design <em>Studio</em></div>
+        <div class="page-subtitle">Procreate, Photoshop, mockups — track every creative project</div>
+      </div>
+      <div class="page-content">
+        <div id="design-kanban"></div>
+        <div class="section-div"><h3>Inspiration Board</h3></div>
+        <div class="card">
+          <textarea data-key="design-inspiration" placeholder="Inspiration links, references, mood board notes, color palettes..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ PRODUCT PIPELINE ═══ -->
+    <div class="page" id="page-pipeline">
+      <div class="page-header">
+        <div class="page-eyebrow">// products</div>
+        <div class="page-title">Product <em>Pipeline</em></div>
+        <div class="page-subtitle">Track every product from concept to live — drag across stages</div>
+      </div>
+      <div class="page-content">
+        <div id="pipeline-kanban"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════ MANUFACTURERS ═══ -->
+    <div class="page" id="page-mfg">
+      <div class="page-header">
+        <div class="page-eyebrow">// supply chain</div>
+        <div class="page-title"><em>Manufacturers</em></div>
+        <div class="page-subtitle">Your supplier database — MOQ, pricing, quality, and contact</div>
+      </div>
+      <div class="page-content">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn btn-gold" onclick="addTableRow('mfg-table',9)">+ Add Manufacturer</button>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table class="data-table" style="min-width:800px">
+            <thead><tr><th>Name</th><th>Country</th><th>MOQ</th><th>Price/unit</th><th>Lead Time</th><th>Rating</th><th>Contact</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="mfg-table">
+              <tr><td contenteditable="true">Supplier A</td><td contenteditable="true">Portugal</td><td contenteditable="true">50</td><td contenteditable="true">€18</td><td contenteditable="true">6 weeks</td><td contenteditable="true">⭐⭐⭐⭐</td><td contenteditable="true">info@suppliera.com</td><td><span class="tag tag-gold">Active</span></td><td contenteditable="true">Good quality, slow comms</td></tr>
+              <tr><td contenteditable="true">Factory B</td><td contenteditable="true">Turkey</td><td contenteditable="true">100</td><td contenteditable="true">€12</td><td contenteditable="true">8 weeks</td><td contenteditable="true">⭐⭐⭐</td><td contenteditable="true">—</td><td><span class="tag tag-gray">Research</span></td><td contenteditable="true">Cheaper, need sample first</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ WEBSITE ═══ -->
+    <div class="page" id="page-website">
+      <div class="page-header">
+        <div class="page-eyebrow">// web</div>
+        <div class="page-title"><em>Website</em></div>
+        <div class="page-subtitle">Track improvements, SEO, and wishlist for mayxz.com</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Page Status</div>
+            <div id="website-pages">
+              <div class="check-row"><div class="cb on" onclick="toggleCheck(this)"></div><div class="cb-text">Homepage — Live</div></div>
+              <div class="check-row"><div class="cb on" onclick="toggleCheck(this)"></div><div class="cb-text">Products page — Live</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Collections page — In progress</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">About / Story page</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">SEO optimization</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Website Wishlist</div>
+            <div id="website-wish">
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Add product size guide</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Email capture popup</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Custom 404 page</div></div>
+            </div>
+            <button class="btn btn-sm" onclick="addCheckRow('website-wish')" style="margin-top:10px">+ Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">SEO & Improvements Notes</div>
+          <textarea data-key="website-notes" placeholder="SEO notes, keywords, improvement ideas..." style="height:120px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ CONTENT HQ ═══ -->
+    <div class="page" id="page-content">
+      <div class="page-header">
+        <div class="page-eyebrow">// content</div>
+        <div class="page-title">Content <em>HQ</em></div>
+        <div class="page-subtitle">Your content pipeline — from idea to posted, across every platform</div>
+      </div>
+      <div class="page-content">
+        <div class="g4" style="margin-bottom:20px">
+          <div class="stat blue"><div class="stat-label">TikTok Posts</div><div contenteditable="true" data-key="c-tiktok" class="stat-value" data-ph="0">0</div></div>
+          <div class="stat blue"><div class="stat-label">Instagram Posts</div><div contenteditable="true" data-key="c-ig" class="stat-value" data-ph="0">0</div></div>
+          <div class="stat blue"><div class="stat-label">Threads</div><div contenteditable="true" data-key="c-threads" class="stat-value" data-ph="0">0</div></div>
+          <div class="stat blue"><div class="stat-label">YouTube</div><div contenteditable="true" data-key="c-yt" class="stat-value" data-ph="0">0</div></div>
+        </div>
+        <div id="content-kanban"></div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════ CONTENT CALENDAR ═══ -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div class="page-eyebrow">// schedule</div>
+        <div class="page-title">Content <em>Calendar</em></div>
+        <div class="page-subtitle">Monthly view — plan and visualize your posting schedule</div>
+      </div>
+      <div class="page-content">
+        <div id="cal-nav" style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <button class="btn btn-sm" onclick="calNav(-1)">← Prev</button>
+          <div style="font-family:var(--cormorant);font-size:22px;font-weight:300;color:var(--text)" id="cal-title"></div>
+          <button class="btn btn-sm" onclick="calNav(1)">Next →</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px">
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">MON</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">TUE</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">WED</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">THU</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">FRI</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">SAT</div>
+          <div style="text-align:center;font-size:9px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:4px">SUN</div>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ CONTENT VAULT ═══ -->
+    <div class="page" id="page-vault">
+      <div class="page-header">
+        <div class="page-eyebrow">// library</div>
+        <div class="page-title">Content <em>Vault</em></div>
+        <div class="page-subtitle">Your swipe file — hooks, captions, ideas, founder stories</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Winning Hooks</div>
+            <textarea data-key="vault-hooks" placeholder="• POV: you built a brand from zero&#10;• No one talks about this side of fashion&#10;• The reason most streetwear fails..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Caption Templates</div>
+            <textarea data-key="vault-captions" placeholder="Caption formats that work for MAYXZ..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Video Ideas</div>
+            <textarea data-key="vault-video" placeholder="Video concepts, formats, series ideas..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Campaign Ideas</div>
+            <textarea data-key="vault-campaign" placeholder="Campaign concepts, collab ideas, drop formats..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <div class="card-title">Founder Stories</div>
+            <textarea data-key="vault-stories" placeholder="Your story angles — the real ones that connect. What you've been through, what you're building and why..." style="height:120px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ FINANCE ═══ -->
+    <div class="page" id="page-finance">
+      <div class="page-header">
+        <div class="page-eyebrow">// money</div>
+        <div class="page-title"><em>Finance</em></div>
+        <div class="page-subtitle">Business financial dashboard — track every euro in and out</div>
+      </div>
+      <div class="page-content">
+        <div class="g4">
+          <div class="stat green"><div class="stat-label">Cash Available</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="fin-cash" value="350" oninput="S.set(this.dataset.key,this.value);calcFinance()"></div></div>
+          <div class="stat green"><div class="stat-label">Monthly Revenue</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="fin-rev" value="480" oninput="S.set(this.dataset.key,this.value);calcFinance()"></div></div>
+          <div class="stat red"><div class="stat-label">Monthly Expenses</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="fin-exp" value="1240" oninput="S.set(this.dataset.key,this.value);calcFinance()"></div></div>
+          <div class="stat gold"><div class="stat-label">Net Profit</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><div id="fin-profit" style="font-family:var(--cormorant);font-size:28px;color:var(--red)">-760</div></div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Subscriptions</div>
+            <div class="card">
+              <table class="data-table">
+                <thead><tr><th>Service</th><th>Cost/mo</th><th>Status</th></tr></thead>
+                <tbody id="subs-table">
+                  <tr><td contenteditable="true">Shopify</td><td contenteditable="true">€29</td><td><span class="tag tag-green">Active</span></td></tr>
+                  <tr><td contenteditable="true">Adobe CC</td><td contenteditable="true">€55</td><td><span class="tag tag-green">Active</span></td></tr>
+                  <tr><td contenteditable="true">Notion</td><td contenteditable="true">€8</td><td><span class="tag tag-green">Active</span></td></tr>
+                </tbody>
+              </table>
+              <button class="btn btn-sm" onclick="addTableRow('subs-table',3)" style="margin-top:8px">+ Add</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Finance Notes</div>
+            <textarea data-key="fin-notes" placeholder="Tax notes, investment ideas, financial goals..." style="height:200px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Goal Progress — €100,000</div>
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px">
+            <div class="pbar" style="flex:1;height:6px;margin:0"><div class="pbar-fill" id="fin-goal-bar" style="width:0.48%"></div></div>
+            <span style="font-size:12px;color:var(--text2);white-space:nowrap" id="fin-goal-pct">0.48%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ REVENUE DASHBOARD ═══ -->
+    <div class="page" id="page-revenue">
+      <div class="page-header">
+        <div class="page-eyebrow">// analytics</div>
+        <div class="page-title">Revenue <em>Dashboard</em></div>
+        <div class="page-subtitle">Track KPIs on the road to €100k</div>
+      </div>
+      <div class="page-content">
+        <div class="g4">
+          <div class="stat gold"><div class="stat-label">Revenue Goal</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="rev-goal" value="100000" oninput="S.set(this.dataset.key,this.value)"></div></div>
+          <div class="stat"><div class="stat-label">Monthly Revenue</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="rev-month" value="0" oninput="S.set(this.dataset.key,this.value)"></div></div>
+          <div class="stat"><div class="stat-label">Avg Order Value</div><div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:var(--text3)">€</span><input type="number" class="money-input" data-key="rev-aov" value="0" oninput="S.set(this.dataset.key,this.value)"></div></div>
+          <div class="stat"><div class="stat-label">Total Orders</div><input type="number" class="money-input" data-key="rev-orders" value="0" oninput="S.set(this.dataset.key,this.value)"></div>
+        </div>
+        <div class="g2">
+          <div class="stat"><div class="stat-label">Store Visitors</div><input type="number" class="money-input" data-key="rev-visitors" value="0" oninput="S.set(this.dataset.key,this.value)"></div>
+          <div class="stat"><div class="stat-label">Conversion Rate %</div><input type="number" class="money-input" data-key="rev-conv" value="0" step="0.1" oninput="S.set(this.dataset.key,this.value)"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Revenue Notes & Milestones</div>
+          <textarea data-key="rev-notes" placeholder="Revenue milestones, observations, strategy notes..." style="height:120px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ ADS LAB ═══ -->
+    <div class="page" id="page-ads">
+      <div class="page-header">
+        <div class="page-eyebrow">// marketing</div>
+        <div class="page-title">Ads <em>Lab</em></div>
+        <div class="page-subtitle">Meta ads, creative concepts, winning hooks — your marketing learning system</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Winning Hooks / Angles</div>
+            <textarea data-key="ads-hooks" placeholder="Hooks that performed well, angles that connect..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Ad Creative Ideas</div>
+            <textarea data-key="ads-creative" placeholder="Video concepts, UGC ideas, product shots..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Meta Notes</div>
+            <textarea data-key="ads-meta" placeholder="Campaign settings, audience notes, budget notes..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title">Marketing Strategy Notes</div>
+            <textarea data-key="ads-strategy" placeholder="Overall marketing strategy, channel notes, experiments..." style="height:140px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ FOOD OS ═══ -->
+    <div class="page" id="page-food">
+      <div class="page-header">
+        <div class="page-eyebrow">// nutrition</div>
+        <div class="page-title">Food <em>OS</em></div>
+        <div class="page-subtitle">Today's food, safe foods, weekly plan — ARFID-friendly, no pressure</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Today's Food</div>
+            <div id="food-today">
+              <div class="time-block"><div class="tb-time">Breakfast</div><div class="tb-body"><div contenteditable="true" data-key="food-b" class="tb-title" data-ph="What are you eating?">Açaí bowl + banana + almond milk</div></div></div>
+              <div class="time-block"><div class="tb-time">Lunch</div><div class="tb-body"><div contenteditable="true" data-key="food-l" class="tb-title" data-ph="Lunch...">Pokébowl or gyoza</div></div></div>
+              <div class="time-block"><div class="tb-time">Dinner</div><div class="tb-body"><div contenteditable="true" data-key="food-d" class="tb-title" data-ph="Dinner...">Vegaburger + sweet potato</div></div></div>
+              <div class="time-block"><div class="tb-time">Snacks</div><div class="tb-body"><div contenteditable="true" data-key="food-s" class="tb-title" data-ph="Snacks...">Monster Ultra, banana</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Safe Foods Library</div>
+            <textarea data-key="food-safe" placeholder="Your safe foods list — one per line:&#10;Açaí bowl&#10;Vegaburger&#10;Pokébowl&#10;Gyoza&#10;Banana..." style="height:200px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Weekly Food Plan</div>
+          <div class="week-grid" id="food-week" style="grid-template-columns:repeat(7,1fr)">
+            <div class="week-day"><div class="week-day-name">Mon</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-mon" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Tue</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-tue" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Wed</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-wed" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Thu</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-thu" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Fri</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-fri" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Sat</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-sat" data-ph="Food plan..."></div></div>
+            <div class="week-day"><div class="week-day-name">Sun</div><div contenteditable="true" style="font-size:11px;color:var(--text2)" data-key="fw-sun" data-ph="Food plan..."></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Food Notes</div>
+          <textarea data-key="food-notes" placeholder="Reactions, new foods to try, sensory notes, what worked this week..." style="height:80px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ GROCERY SYSTEM ═══ -->
+    <div class="page" id="page-grocery">
+      <div class="page-header">
+        <div class="page-eyebrow">// shopping</div>
+        <div class="page-title">Grocery <em>System</em></div>
+        <div class="page-subtitle">Weekly shopping, recurring items, and budget tracking</div>
+      </div>
+      <div class="page-content">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">This Week's List</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <input type="text" id="grocery-input" placeholder="Add item..." style="flex:1" onkeydown="if(event.key==='Enter')addGroceryItem()">
+              <button class="btn btn-gold btn-sm" onclick="addGroceryItem()">+ Add</button>
+            </div>
+            <div id="grocery-list"></div>
+            <button class="btn btn-sm" onclick="clearGroceryDone()" style="margin-top:8px">Clear checked</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Recurring Items</div>
+            <textarea data-key="grocery-recurring" placeholder="Items you always buy:&#10;• Bananas&#10;• Almond milk&#10;• Vegaburgers&#10;• Monster Ultra&#10;• Açaí packs..." style="height:200px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Grocery Budget</div>
+          <div class="g4">
+            <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Weekly Budget</div><div style="display:flex;align-items:center;gap:4px"><span style="color:var(--text3);font-family:var(--mono);font-size:11px">€</span><input type="number" data-key="grocery-budget" style="width:80px" value="80" oninput="S.set(this.dataset.key,this.value)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════ BODY OS ═══ -->
+    <div class="page" id="page-body">
+      <div class="page-header">
+        <div class="page-eyebrow">// health</div>
+        <div class="page-title">Body <em>OS</em></div>
+        <div class="page-subtitle">The founder is part of the business — track, protect, and optimize</div>
+      </div>
+      <div class="page-content">
+        <div class="g4" id="body-stats">
+          <div class="body-cell"><div class="body-icon">🏋️</div><div class="body-label">Gym (this week)</div><div contenteditable="true" data-key="body-gym" class="body-val" data-ph="0">0</div><div class="body-unit">sessions</div></div>
+          <div class="body-cell"><div class="body-icon">⚖️</div><div class="body-label">Weight</div><div contenteditable="true" data-key="body-weight" class="body-val" data-ph="—">—</div><div class="body-unit">kg</div></div>
+          <div class="body-cell"><div class="body-icon">😴</div><div class="body-label">Sleep (last night)</div><div contenteditable="true" data-key="body-sleep" class="body-val" data-ph="—">—</div><div class="body-unit">hours</div></div>
+          <div class="body-cell"><div class="body-icon">🧠</div><div class="body-label">Mood</div><div contenteditable="true" data-key="body-mood" class="body-val" data-ph="/10">/10</div><div class="body-unit">today</div></div>
+          <div class="body-cell"><div class="body-icon">💧</div><div class="body-label">Water</div><div contenteditable="true" data-key="body-water" class="body-val" data-ph="—">—</div><div class="body-unit">litres</div></div>
+          <div class="body-cell"><div class="body-icon">⚡</div><div class="body-label">Energy</div><div contenteditable="true" data-key="body-energy" class="body-val" data-ph="/10">/10</div><div class="body-unit">today</div></div>
+          <div class="body-cell"><div class="body-icon">🔄</div><div class="body-label">Recovery</div><div contenteditable="true" data-key="body-recovery" class="body-val" data-ph="—">—</div><div class="body-unit">feeling</div></div>
+          <div class="body-cell"><div class="body-icon">🏃</div><div class="body-label">Steps</div><div contenteditable="true" data-key="body-steps" class="body-val" data-ph="—">—</div><div class="body-unit">today</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Body Notes</div>
+          <textarea data-key="body-notes" placeholder="Workout log, health observations, supplement notes..." style="height:100px" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-title">Weekly Gym Protocol</div>
+          <div class="g2">
+            <div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Monday — Upper body push</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Tuesday — Rest or cardio</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Wednesday — Lower body</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Thursday — Upper body pull</div></div>
+            </div>
+            <div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Friday — Full body or weak points</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Saturday — Active recovery</div></div>
+              <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text">Sunday — Rest</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════ GOALS ═══ -->
+    <div class="page" id="page-goals">
+      <div class="page-header">
+        <div class="page-eyebrow">// vision</div>
+        <div class="page-title"><em>Goals</em></div>
+        <div class="page-subtitle">30 days to 5 years — your trajectory made visible</div>
+      </div>
+      <div class="page-content">
+        <div class="g4">
+          <div class="card-gold" style="text-align:center;padding:20px">
+            <div class="card-title" style="text-align:center">30 Days</div>
+            <div style="font-family:var(--cormorant);font-size:16px;color:var(--gold);margin-bottom:12px" contenteditable="true" data-key="goal-30-title" data-ph="Focus">Launch SS26 Drop</div>
+            <input type="range" min="0" max="100" value="20" style="width:100%" oninput="this.nextElementSibling.textContent=this.value+'%'">
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">20%</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px">
+            <div class="card-title" style="text-align:center">90 Days</div>
+            <div style="font-family:var(--cormorant);font-size:16px;color:var(--text);margin-bottom:12px" contenteditable="true" data-key="goal-90-title" data-ph="Focus">First 50 orders + €2k revenue</div>
+            <input type="range" min="0" max="100" value="5" style="width:100%" oninput="this.nextElementSibling.textContent=this.value+'%'">
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">5%</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px">
+            <div class="card-title" style="text-align:center">1 Year</div>
+            <div style="font-family:var(--cormorant);font-size:16px;color:var(--text);margin-bottom:12px" contenteditable="true" data-key="goal-1y-title" data-ph="Focus">€5k/month revenue, digital nomad</div>
+            <input type="range" min="0" max="100" value="2" style="width:100%" oninput="this.nextElementSibling.textContent=this.value+'%'">
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">2%</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px">
+            <div class="card-title" style="text-align:center">5 Years</div>
+            <div style="font-family:var(--cormorant);font-size:16px;color:var(--text);margin-bottom:12px" contenteditable="true" data-key="goal-5y-title" data-ph="Vision">€100k+ revenue, recognized brand</div>
+            <input type="range" min="0" max="100" value="1" style="width:100%" oninput="this.nextElementSibling.textContent=this.value+'%'">
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">1%</div>
+          </div>
+        </div>
+
+        <div class="section-div"><h3>30-Day Goals</h3></div>
+        <div class="card">
+          <div id="goals-30">
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Finalize SS26 product lineup — minimum 3 SKUs</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Contact and select EU manufacturer</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Build content batch — 20 pieces ready</div></div>
+            <div class="check-row"><div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true">Reach 1,000 Instagram followers</div></div>
+          </div>
+          <button class="btn btn-sm" onclick="addCheckRow('goals-30')" style="margin-top:10px">+ Add Goal</button>
+        </div>
+
+        <div class="section-div"><h3>Long-Term Vision</h3></div>
+        <div class="card">
+          <textarea data-key="goals-vision" placeholder="Write your 5-year vision in full. Where do you want to be? What does MAYXZ look like? Where are you living? What does your life feel like?" style="height:140px;font-family:var(--cormorant);font-size:16px;font-weight:300;line-height:1.7" oninput="S.set(this.dataset.key,this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-eyebrow">// system</div>
+        <div class="page-title"><em>Settings</em></div>
+        <div class="page-subtitle">OS configuration and data management</div>
+      </div>
+      <div class="page-content">
+        <div class="card">
+          <div class="card-title">Founder Profile</div>
+          <div class="g2">
+            <div><div style="font-size:11px;color:var(--text2);margin-bottom:6px">Name</div><input type="text" data-key="s-name" value="Mike" oninput="S.set(this.dataset.key,this.value)"></div>
+            <div><div style="font-size:11px;color:var(--text2);margin-bottom:6px">Brand</div><input type="text" data-key="s-brand" value="MAYXZ" oninput="S.set(this.dataset.key,this.value)"></div>
+            <div><div style="font-size:11px;color:var(--text2);margin-bottom:6px">Location</div><input type="text" data-key="s-location" value="Groningen, NL" oninput="S.set(this.dataset.key,this.value)"></div>
+            <div><div style="font-size:11px;color:var(--text2);margin-bottom:6px">Revenue Goal (€)</div><input type="number" data-key="s-goal" value="100000" oninput="S.set(this.dataset.key,this.value)"></div>
+          </div>
+        </div>
+        <div class="card" style="border-color:rgba(224,92,92,0.2)">
+          <div class="card-title" style="color:var(--red)">Danger Zone</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" onclick="exportData()" style="border-color:var(--green);color:var(--green)">⬇ Export All Data</button>
+            <button class="btn" onclick="if(confirm('Clear all data? This cannot be undone.'))clearAll()" style="border-color:var(--red);color:var(--red)">🗑 Clear All Data</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px">All data is stored in your browser's localStorage. Export regularly to back up.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FLOATING CAPTURE BUTTON -->
+<button class="fab" onclick="toggleFab()" title="Quick capture">+</button>
+<div class="fab-panel" id="fab-panel">
+  <div style="font-size:11px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Quick Capture</div>
+  <textarea id="fab-input" placeholder="Idea, task, product concept, thought... (Ctrl+Enter)" style="height:80px;margin-bottom:8px"></textarea>
+  <div style="display:flex;gap:8px">
+    <select id="fab-type" style="flex:1;height:32px;font-size:11px">
+      <option value="💡 Idea">💡 Idea</option>
+      <option value="✅ Task">✅ Task</option>
+      <option value="📦 Product">📦 Product</option>
+      <option value="📱 Content">📱 Content</option>
+      <option value="🏭 Supplier">🏭 Supplier</option>
+      <option value="💰 Business">💰 Business</option>
+      <option value="💭 Thought">💭 Thought</option>
+    </select>
+    <button class="btn btn-gold" onclick="fabCapture()">→ Save</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════ STORAGE
+const S={
+  get(k,d=null){try{const v=localStorage.getItem('mx3_'+k);return v!==null?JSON.parse(v):d}catch{return d}},
+  set(k,v){try{localStorage.setItem('mx3_'+k,JSON.stringify(v))}catch{}}
+};
+
+// ═══════════════════════════════ DATE
+function updateDate(){
+  const d=new Date();
+  const el=document.getElementById('live-date');
+  if(el)el.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+updateDate();setInterval(updateDate,60000);
+
+// ═══════════════════════════════ NAVIGATION
+function navTo(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const page=document.getElementById('page-'+pageId);
+  if(page)page.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>{
+    if(i.dataset.page===pageId)i.classList.add('active');
+  });
+}
+document.querySelectorAll('.sb-item').forEach(item=>{
+  item.addEventListener('click',()=>navTo(item.dataset.page));
+});
+
+// ═══════════════════════════════ CONTENTEDITABLE PERSISTENCE
+function initEditables(){
+  document.querySelectorAll('[contenteditable][data-key]').forEach(el=>{
+    const k=el.dataset.key;
+    const v=S.get(k);
+    if(v!==null)el.innerHTML=v;
+    el.addEventListener('input',()=>S.set(k,el.innerHTML));
+  });
+  document.querySelectorAll('textarea[data-key]').forEach(el=>{
+    const v=S.get(el.dataset.key);
+    if(v)el.value=v;
+  });
+  document.querySelectorAll('input[data-key]').forEach(el=>{
+    const v=S.get(el.dataset.key);
+    if(v!==null)el.value=v;
+  });
+}
+
+// ═══════════════════════════════ CHECKBOXES
+function toggleCheck(cb){
+  cb.classList.toggle('on');
+  const label=cb.nextElementSibling;
+  if(label)label.style.setProperty('text-decoration',cb.classList.contains('on')?'line-through':'none');
+}
+
+function addCheckRow(containerId){
+  const c=document.getElementById(containerId);
+  const row=document.createElement('div');
+  row.className='check-row';
+  row.innerHTML=`<div class="cb" onclick="toggleCheck(this)"></div><div class="cb-text" contenteditable="true" data-ph="New item..."></div>`;
+  c.appendChild(row);
+  row.querySelector('[contenteditable]').focus();
+}
+
+// ═══════════════════════════════ BRAIN DUMP
+function addDump(txt=null,type=null){
+  const input=document.getElementById('brain-input');
+  const typeEl=document.getElementById('brain-type');
+  const text=txt||input.value.trim();
+  const dumpType=type||typeEl.value;
+  if(!text)return;
+  const arr=S.get('dumps',[]);
+  const d=new Date();
+  const time=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const date=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  arr.unshift({text,type:dumpType,time,date,id:Date.now()});
+  S.set('dumps',arr);
+  if(input)input.value='';
+  renderBrainDump();
+  renderCmdDumps();
+}
+
+function deleteDump(id){
+  S.set('dumps',S.get('dumps',[]).filter(d=>d.id!==id));
+  renderBrainDump();renderCmdDumps();
+}
+
+let currentFilter='all';
+function filterDumps(f){
+  currentFilter=f;
+  document.querySelectorAll('#brain-filter .btn').forEach(b=>b.style.cssText='');
+  const active=document.getElementById('df-all');
+  renderBrainDump();
+}
+
+function renderBrainDump(){
+  const arr=S.get('dumps',[]);
+  const list=document.getElementById('brain-list');
+  const empty=document.getElementById('brain-empty');
+  if(!list)return;
+  const filtered=currentFilter==='all'?arr:arr.filter(d=>d.type===currentFilter);
+  list.innerHTML='';
+  empty.style.display=filtered.length?'none':'block';
+  filtered.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='dump-item';
+    el.innerHTML=`<div class="dump-txt">${escHtml(d.text)}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="dump-meta">${d.time} · ${d.date}</span><span class="tag tag-gray" style="font-size:9px">${d.type}</span></div><button class="dump-del" onclick="deleteDump(${d.id})">×</button>`;
+    list.appendChild(el);
+  });
+}
+
+function renderCmdDumps(){
+  const arr=S.get('dumps',[]).slice(0,5);
+  const el=document.getElementById('cmd-dumps');
+  if(!el)return;
+  el.innerHTML='';
+  arr.forEach(d=>{
+    const item=document.createElement('div');
+    item.style.cssText='padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);display:flex;justify-content:space-between;gap:8px';
+    item.innerHTML=`<span>${escHtml(d.text)}</span><span style="font-size:10px;color:var(--text3);flex-shrink:0">${d.type.split(' ')[0]}</span>`;
+    el.appendChild(item);
+  });
+  if(!arr.length)el.innerHTML='<div style="padding:16px;text-align:center;color:var(--text3);font-size:12px">No captures yet</div>';
+}
+
+function escHtml(t){return(t+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ═══════════════════════════════ FLOATING CAPTURE
+function toggleFab(){
+  const panel=document.getElementById('fab-panel');
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open'))document.getElementById('fab-input').focus();
+}
+
+function fabCapture(){
+  const inp=document.getElementById('fab-input');
+  const type=document.getElementById('fab-type').value;
+  const text=inp.value.trim();
+  if(!text)return;
+  addDump(text,type);
+  inp.value='';
+  document.getElementById('fab-panel').classList.remove('open');
+}
+
+document.getElementById('fab-input').addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter')fabCapture();
+});
+
+// ═══════════════════════════════ QUICK CAPTURE
+function quickCapture(){
+  const inp=document.getElementById('quick-capture');
+  const text=inp.value.trim();
+  if(!text)return;
+  addDump(text,'💭 Thought');
+  inp.value='';
+}
+document.getElementById('quick-capture').addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter')quickCapture();
+});
+
+// ═══════════════════════════════ KANBAN
+const KANBAN_CONFIGS={
+  design:{
+    cols:['Procreate','Photoshop','Mockups','Concepts','Queue','Done'],
+    key:'kanban-design',
+    def:{Procreate:[{id:1,text:'True Story Tee illustration',meta:'SS26'}],Photoshop:[{id:2,text:'Product mockup v1',meta:'Tee'}],Mockups:[],Concepts:[{id:3,text:'CEO Hoodie silhouette',meta:'Early concept'}],Queue:[],Done:[]}
+  },
+  pipeline:{
+    cols:['Research','Concept','Design','Mockup','Sample','Revision','Production','Live'],
+    key:'kanban-pipeline',
+    def:{Research:[{id:10,text:'CEO Hoodie',meta:'FW26'}],Concept:[{id:11,text:'True Story Tee',meta:'SS26'}],Design:[],Mockup:[],Sample:[],Revision:[],Production:[],Live:[]}
+  },
+  content:{
+    cols:['Ideas','Scripting','Recording','Editing','Ready','Posted'],
+    key:'kanban-content',
+    def:{Ideas:[{id:20,text:'Day in the life as a founder',meta:'TikTok · Reel'},{id:21,text:'MAYXZ colorway reveal',meta:'IG · Reel'}],Scripting:[{id:22,text:'CEO of chaos — hook',meta:'TikTok'}],Recording:[],Editing:[],Ready:[{id:23,text:'How I structure my week',meta:'IG · Carousel'}],Posted:[]}
+  }
+};
+
+let dragInfo={card:null,fromCol:null,fromKey:null};
+
+function buildKanban(configKey,containerId){
+  const cfg=KANBAN_CONFIGS[configKey];
+  const container=document.getElementById(containerId);
+  if(!container)return;
+  const data=S.get(cfg.key,cfg.def);
+  const colCount=cfg.cols.length;
+  const kanban=document.createElement('div');
+  kanban.className='kanban';
+  kanban.style.gridTemplateColumns=`repeat(${Math.min(colCount,4)},1fr)`;
+  if(colCount>4)kanban.style.gridTemplateColumns=`repeat(${colCount},1fr)`;
+
+  cfg.cols.forEach(col=>{
+    const cards=data[col]||[];
+    const colEl=document.createElement('div');
+    colEl.className='k-col';
+    colEl.dataset.col=col;
+    colEl.dataset.cfg=configKey;
+    colEl.innerHTML=`<div class="k-col-head"><span class="k-col-title">${col}</span><span class="k-col-count">${cards.length}</span></div><div class="k-cards" id="kc-${configKey}-${col.replace(/\s/g,'_')}"></div><button class="k-add" onclick="kAdd('${configKey}','${col}')">+ Add</button>`;
+    colEl.addEventListener('dragover',e=>{e.preventDefault();colEl.classList.add('k-drop-target')});
+    colEl.addEventListener('dragleave',()=>colEl.classList.remove('k-drop-target'));
+    colEl.addEventListener('drop',e=>{e.preventDefault();colEl.classList.remove('k-drop-target');kDrop(configKey,col)});
+    kanban.appendChild(colEl);
+    const cardsEl=document.getElementById(`kc-${configKey}-${col.replace(/\s/g,'_')}`);
+    cards.forEach(card=>cardsEl.appendChild(makeCard(configKey,col,card)));
+  });
+  container.innerHTML='';
+  container.appendChild(kanban);
+}
+
+function makeCard(cfgKey,col,card){
+  const el=document.createElement('div');
+  el.className='k-card';
+  el.draggable=true;
+  el.dataset.id=card.id;
+  el.innerHTML=`<div class="k-card-title" contenteditable="true">${escHtml(card.text)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="k-card-meta" contenteditable="true">${escHtml(card.meta||'')}</div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:0;opacity:0.5" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5" onclick="kDelete('${cfgKey}','${col}',${card.id})">×</button></div>`;
+  el.querySelector('.k-card-title').addEventListener('input',e=>{
+    const data=S.get(KANBAN_CONFIGS[cfgKey].key,KANBAN_CONFIGS[cfgKey].def);
+    const i=(data[col]||[]).findIndex(c=>c.id===card.id);
+    if(i>-1){data[col][i].text=e.target.textContent;S.set(KANBAN_CONFIGS[cfgKey].key,data);}
+  });
+  el.querySelector('.k-card-meta').addEventListener('input',e=>{
+    const data=S.get(KANBAN_CONFIGS[cfgKey].key,KANBAN_CONFIGS[cfgKey].def);
+    const i=(data[col]||[]).findIndex(c=>c.id===card.id);
+    if(i>-1){data[col][i].meta=e.target.textContent;S.set(KANBAN_CONFIGS[cfgKey].key,data);}
+  });
+  el.addEventListener('dragstart',()=>{dragInfo={card,fromCol:col,fromKey:cfgKey};el.classList.add('dragging')});
+  el.addEventListener('dragend',()=>{el.classList.remove('dragging')});
+  return el;
+}
+
+function kDrop(cfgKey,toCol){
+  if(!dragInfo.card||dragInfo.fromKey!==cfgKey||dragInfo.fromCol===toCol)return;
+  const cfg=KANBAN_CONFIGS[cfgKey];
+  const data=S.get(cfg.key,cfg.def);
+  data[dragInfo.fromCol]=(data[dragInfo.fromCol]||[]).filter(c=>c.id!==dragInfo.card.id);
+  if(!data[toCol])data[toCol]=[];
+  data[toCol].push(dragInfo.card);
+  S.set(cfg.key,data);
+  buildKanban(cfgKey,cfgKey+'-kanban');
+  dragInfo={card:null,fromCol:null,fromKey:null};
+}
+
+function kAdd(cfgKey,col){
+  const text=prompt(`New item in ${col}:`);
+  if(!text)return;
+  const cfg=KANBAN_CONFIGS[cfgKey];
+  const data=S.get(cfg.key,cfg.def);
+  if(!data[col])data[col]=[];
+  data[col].push({id:Date.now(),text,meta:''});
+  S.set(cfg.key,data);
+  buildKanban(cfgKey,cfgKey+'-kanban');
+}
+
+function kDelete(cfgKey,col,id){
+  const cfg=KANBAN_CONFIGS[cfgKey];
+  const data=S.get(cfg.key,cfg.def);
+  data[col]=(data[col]||[]).filter(c=>c.id!==id);
+  S.set(cfg.key,data);
+  buildKanban(cfgKey,cfgKey+'-kanban');
+}
+
+// ═══════════════════════════════ TABLE ROWS
+function addTableRow(tableId,cols){
+  const tbody=document.getElementById(tableId);
+  const tr=document.createElement('tr');
+  for(let i=0;i<cols;i++){
+    const td=document.createElement('td');
+    td.contentEditable='true';
+    td.textContent='—';
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+  tr.cells[0].focus();
+}
+
+// ═══════════════════════════════ DAY SCHEDULE
+const DAY_BLOCKS=[
+  {time:'06:30',title:'Wake up — slow start',desc:'Water, no phone 10 min',color:'#c9a84c'},
+  {time:'07:00',title:'Morning planning (15 min)',desc:'Open OS, pick top 1 task',color:'#c9a84c'},
+  {time:'07:30',title:'Breakfast',desc:'Safe food, no decisions',color:'#5cb88a'},
+  {time:'09:00',title:'Deep Work Block 1 (90 min)',desc:'MAYXZ build — focused, no distractions',color:'#5c8ee0'},
+  {time:'10:30',title:'Break — move (20 min)',desc:'Walk, stretch, scooter',color:'#7a7a8a'},
+  {time:'11:00',title:'Deep Work Block 2 (60 min)',desc:'Continue or switch to second priority',color:'#5c8ee0'},
+  {time:'12:30',title:'Gym 🏋️',desc:'Before 14:00. Non-negotiable.',color:'#5cb88a'},
+  {time:'14:30',title:'Lunch',desc:'Pokébowl, gyoza — predictable',color:'#5cb88a'},
+  {time:'15:00',title:'Design / Content (60 min)',desc:'Figma, Procreate, or filming',color:'#9b8ec9'},
+  {time:'16:00',title:'Admin + comms (30 min)',desc:'Messages, expenses, emails',color:'#7a7a8a'},
+  {time:'17:00',title:'Free time — protect this',desc:'Scooter, walk, café, music',color:'#c9a84c'},
+  {time:'19:30',title:'Dinner',desc:'Simple, familiar, no stress',color:'#5cb88a'},
+  {time:'20:30',title:'Wind down',desc:'Watch something, read — no work after 20:00',color:'#7a7a8a'},
+  {time:'22:00',title:'Brain dump + shutdown (5 min)',desc:'Clear head, phone down',color:'#c9a84c'},
+];
+
+function renderDaySchedule(){
+  const c=document.getElementById('day-schedule');
+  if(!c)return;
+  c.innerHTML='';
+  DAY_BLOCKS.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='time-block';
+    el.innerHTML=`<div class="tb-time">${b.time}</div><div style="width:8px;height:8px;border-radius:50%;background:${b.color};flex-shrink:0;margin-top:6px"></div><div class="tb-body"><div class="tb-title">${b.title}</div><div class="tb-desc">${b.desc}</div></div>`;
+    c.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════ TOP3
+const TOP3_DEF=[
+  {text:'Finish MAYXZ SS26 mockups — 3 colorways',done:false},
+  {text:'Record content piece for Instagram',done:false},
+  {text:'Contact manufacturer about sample pricing',done:false}
+];
+
+function renderTop3(containerId,storageKey){
+  const items=S.get(storageKey,TOP3_DEF);
+  const c=document.getElementById(containerId);
+  if(!c)return;
+  c.innerHTML='';
+  items.forEach((item,i)=>{
+    const row=document.createElement('div');
+    row.className='check-row';
+    row.innerHTML=`<div class="cb${item.done?' on':''}" onclick="toggleTop3('${storageKey}',${i},this)"></div><div contenteditable="true" class="cb-text" style="${item.done?'text-decoration:line-through;color:var(--text3)':''}" data-i="${i}">${escHtml(item.text)}</div>`;
+    const te=row.querySelector('[contenteditable]');
+    te.addEventListener('input',()=>{
+      const arr=S.get(storageKey,TOP3_DEF);
+      arr[i].text=te.textContent;
+      S.set(storageKey,arr);
+    });
+    c.appendChild(row);
+  });
+}
+
+function toggleTop3(key,i,cb){
+  const arr=S.get(key,TOP3_DEF);
+  arr[i].done=!arr[i].done;
+  S.set(key,arr);
+  renderTop3('cmd-top3','top3-cmd');
+  renderTop3('day-top3','top3-day');
+}
+
+// ═══════════════════════════════ ENERGY
+function setEnergy(level,btn){
+  S.set('energy-today',level);
+  document.querySelectorAll('#energy-btns .btn').forEach(b=>b.style.cssText='');
+  btn.style.background='var(--gold)';btn.style.color='#0a0a0b';btn.style.borderColor='var(--gold)';
+  document.getElementById('energy-display').textContent=`Energy today: ${level}`;
+}
+
+// ═══════════════════════════════ WEEK GRID
+const WEEK_THEMES=['Build day','Design day','Build day','Content day','Review day','Free + Creative','Rest + Reset'];
+const WEEK_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const WEEK_COLORS=['#5c8ee0','#9b8ec9','#5c8ee0','#e08c5c','#c9a84c','#5cb88a','#7a7a8a'];
+
+function renderWeekGrid(){
+  const g=document.getElementById('week-grid');
+  if(!g)return;
+  g.innerHTML='';
+  WEEK_DAYS.forEach((day,i)=>{
+    const col=document.createElement('div');
+    col.className='week-day';
+    const savedBlocks=S.get(`week-day-${i}`,[]);
+    col.innerHTML=`<div class="week-day-name" style="color:${WEEK_COLORS[i]}">${day}</div><div style="font-size:10px;color:${WEEK_COLORS[i]};opacity:0.7;margin-bottom:8px;font-family:var(--mono)">${WEEK_THEMES[i]}</div><div id="wblocks-${i}"></div><button class="k-add" onclick="addWeekBlock(${i})" style="margin-top:6px">+ Add block</button>`;
+    g.appendChild(col);
+    const bc=document.getElementById(`wblocks-${i}`);
+    savedBlocks.forEach((b,bi)=>{
+      const blk=document.createElement('div');
+      blk.className='week-block';
+      blk.style.borderLeft=`2px solid ${WEEK_COLORS[i]}`;
+      blk.innerHTML=`<div contenteditable="true" style="font-size:11px">${escHtml(b)}</div>`;
+      blk.querySelector('[contenteditable]').addEventListener('input',e=>{
+        const arr=S.get(`week-day-${i}`,[]);
+        arr[bi]=e.target.textContent;
+        S.set(`week-day-${i}`,arr);
+      });
+      bc.appendChild(blk);
+    });
+  });
+}
+
+function addWeekBlock(dayIdx){
+  const arr=S.get(`week-day-${dayIdx}`,[]);
+  arr.push('New block');
+  S.set(`week-day-${dayIdx}`,arr);
+  renderWeekGrid();
+}
+
+// ═══════════════════════════════ SHUTDOWN
+const SHUTDOWN_ITEMS=['Update Protocol Tracker','Update Food Tracker','Review Spending','Update MAYXZ Progress','Plan Tomorrow','Prepare Outfit','Brain Dump'];
+
+function renderShutdown(leftId,rightId){
+  const today=new Date().toDateString();
+  const lastDay=S.get('shutdown-day','');
+  if(lastDay!==today){S.set('shutdown-day',today);SHUTDOWN_ITEMS.forEach((_,i)=>S.set(`sd-${i}`,false));}
+  const left=document.getElementById(leftId);
+  const right=document.getElementById(rightId);
+  if(!left||!right)return;
+  left.innerHTML='';right.innerHTML='';
+  SHUTDOWN_ITEMS.forEach((t,i)=>{
+    const done=S.get(`sd-${i}`,false);
+    const row=document.createElement('div');
+    row.className='check-row';
+    row.innerHTML=`<div class="cb${done?' on':''}" onclick="toggleShutdown(${i},this)"></div><span class="cb-text" style="${done?'text-decoration:line-through;color:var(--text3)':''}">${t}</span>`;
+    (i<4?left:right).appendChild(row);
+  });
+}
+
+function toggleShutdown(i,cb){
+  S.set(`sd-${i}`,!S.get(`sd-${i}`,false));
+  cb.classList.toggle('on');
+  const label=cb.nextElementSibling;
+  if(label)label.style.textDecoration=cb.classList.contains('on')?'line-through':'none';
+}
+
+function resetShutdown(){
+  SHUTDOWN_ITEMS.forEach((_,i)=>S.set(`sd-${i}`,false));
+  renderShutdown('shutdown-left','shutdown-right');
+  renderShutdown('day-shutdown-l','day-shutdown-r');
+}
+
+// ═══════════════════════════════ CONTENT CALENDAR
+let calYear=new Date().getFullYear();
+let calMonth=new Date().getMonth();
+
+function renderCalendar(){
+  const title=document.getElementById('cal-title');
+  const grid=document.getElementById('cal-grid');
+  if(!title||!grid)return;
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  title.textContent=`${months[calMonth]} ${calYear}`;
+  const firstDay=new Date(calYear,calMonth,1);
+  let startDow=firstDay.getDay();
+  if(startDow===0)startDow=7;
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  grid.innerHTML='';
+  for(let i=1;i<startDow;i++){
+    const blank=document.createElement('div');
+    blank.className='cal-day';
+    blank.style.opacity='0.2';
+    grid.appendChild(blank);
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const cell=document.createElement('div');
+    cell.className='cal-day';
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
+    if(isToday)cell.classList.add('today');
+    const entries=S.get(`cal-${calYear}-${calMonth}-${d}`,[]);
+    cell.innerHTML=`<div class="cal-day-num">${d}</div>`;
+    entries.forEach(e=>{
+      const entry=document.createElement('div');
+      entry.className='cal-entry';
+      entry.textContent=e;
+      cell.appendChild(entry);
+    });
+    cell.addEventListener('dblclick',()=>{
+      const text=prompt(`Add content for ${d} ${months[calMonth]}:`);
+      if(!text)return;
+      const arr=S.get(`cal-${calYear}-${calMonth}-${d}`,[]);
+      arr.push(text);
+      S.set(`cal-${calYear}-${calMonth}-${d}`,arr);
+      renderCalendar();
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function calNav(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+
+// ═══════════════════════════════ FINANCE CALC
+function calcFinance(){
+  const rev=parseFloat(S.get('fin-rev',480)||0);
+  const exp=parseFloat(S.get('fin-exp',1240)||0);
+  const profit=rev-exp;
+  const el=document.getElementById('fin-profit');
+  if(el){el.textContent=profit.toFixed(0);el.style.color=profit>=0?'var(--green)':'var(--red)';}
+  const pct=Math.min(100,(rev/100000)*100);
+  const bar=document.getElementById('fin-goal-bar');
+  const pctEl=document.getElementById('fin-goal-pct');
+  if(bar)bar.style.width=pct+'%';
+  if(pctEl)pctEl.textContent=pct.toFixed(2)+'%';
+}
+
+// ═══════════════════════════════ GROCERY
+function addGroceryItem(){
+  const inp=document.getElementById('grocery-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  const arr=S.get('grocery-list',[]);
+  arr.push({text,done:false,id:Date.now()});
+  S.set('grocery-list',arr);
+  inp.value='';
+  renderGrocery();
+}
+
+function clearGroceryDone(){
+  S.set('grocery-list',S.get('grocery-list',[]).filter(i=>!i.done));
+  renderGrocery();
+}
+
+function renderGrocery(){
+  const arr=S.get('grocery-list',[]);
+  const list=document.getElementById('grocery-list');
+  if(!list)return;
+  list.innerHTML='';
+  arr.forEach((item,i)=>{
+    const row=document.createElement('div');
+    row.className='check-row';
+    row.innerHTML=`<div class="cb${item.done?' on':''}" onclick="toggleGrocery(${i},this)"></div><span class="cb-text" style="${item.done?'text-decoration:line-through;color:var(--text3)':''}">${escHtml(item.text)}</span>`;
+    list.appendChild(row);
+  });
+}
+
+function toggleGrocery(i,cb){
+  const arr=S.get('grocery-list',[]);
+  arr[i].done=!arr[i].done;
+  S.set('grocery-list',arr);
+  cb.classList.toggle('on');
+  const label=cb.nextElementSibling;
+  if(label)label.style.textDecoration=cb.classList.contains('on')?'line-through':'none';
+}
+
+// ═══════════════════════════════ EXPORT / CLEAR
+function exportData(){
+  const data={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k.startsWith('mx3_'))data[k]=localStorage.getItem(k);
+  }
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='MAYXZ_OS_backup_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+}
+
+function clearAll(){
+  for(let i=localStorage.length-1;i>=0;i--){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('mx3_'))localStorage.removeItem(k);
+  }
+  location.reload();
+}
+
+// ═══════════════════════════════ DAY SHUTDOWN (page)
+function renderDayShutdown(){
+  const c=document.getElementById('day-shutdown');
+  if(!c)return;
+  const today=new Date().toDateString();
+  c.innerHTML='';
+  SHUTDOWN_ITEMS.forEach((t,i)=>{
+    const done=S.get(`sd-${i}`,false);
+    const row=document.createElement('div');
+    row.className='check-row';
+    row.innerHTML=`<div class="cb${done?' on':''}" onclick="toggleShutdown(${i},this)"></div><span class="cb-text" style="${done?'text-decoration:line-through;color:var(--text3)':''}">${t}</span>`;
+    c.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════ INIT
+function init(){
+  renderDaySchedule();
+  renderTop3('cmd-top3','top3-cmd');
+  renderTop3('day-top3','top3-day');
+  renderBrainDump();
+  renderCmdDumps();
+  renderWeekGrid();
+  renderShutdown('shutdown-left','shutdown-right');
+  renderDayShutdown();
+  renderCalendar();
+  renderGrocery();
+  calcFinance();
+  buildKanban('design','design-kanban');
+  buildKanban('pipeline','pipeline-kanban');
+  buildKanban('content','content-kanban');
+  initEditables();
+
+  // restore energy
+  const energy=S.get('energy-today');
+  if(energy){
+    document.querySelectorAll('#energy-btns .btn').forEach(b=>{
+      if(b.textContent.includes(energy)){b.style.background='var(--gold)';b.style.color='#0a0a0b';b.style.borderColor='var(--gold)';}
+    });
+    const disp=document.getElementById('energy-display');
+    if(disp)disp.textContent=`Energy today: ${energy}`;
+  }
+
+  // restore finance inputs
+  ['fin-cash','fin-rev','fin-exp','rev-goal','rev-month','rev-aov','rev-orders','rev-visitors','rev-conv'].forEach(k=>{
+    const v=S.get(k);
+    if(v!==null){
+      const el=document.querySelector(`[data-key="${k}"]`);
+      if(el)el.value=v;
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
